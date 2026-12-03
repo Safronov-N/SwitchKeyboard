@@ -43,6 +43,8 @@ final class LayoutConverterTests: XCTestCase {
             "Как, дела. Мир: привет;! 50%"
         )
         XCTAssertEqual(LayoutConverter.convert("Ghbdtn^&"), "Привет,.")
+        XCTAssertEqual(LayoutConverter.convert("K[e^ ghbdtn"), "Лху, привет")
+        XCTAssertEqual(LayoutConverter.convert("Kt[^ ghbdtn"), "Лех, привет")
         XCTAssertEqual(LayoutConverter.convert("Привет, как дела?"), "Ghbdtn, rfr ltkf?")
         XCTAssertEqual(LayoutConverter.convert("2 ^ 3 & 50%"), "2 ^ 3 & 50%")
     }

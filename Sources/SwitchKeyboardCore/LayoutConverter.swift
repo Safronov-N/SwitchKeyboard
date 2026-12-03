@@ -53,26 +53,25 @@ public enum LayoutConverter {
         var result = ""
         result.reserveCapacity(text.utf8.count)
         var targetLanguage: KeyboardLanguage?
-        var followsLatin = false
+        var followsConvertedEnglishKey = false
         for (index, character) in characters.enumerated() {
-            if punctuation == .contextual, followsLatin, let symbol = russianShiftedSymbols[character] {
+            if punctuation == .contextual, followsConvertedEnglishKey, let symbol = russianShiftedSymbols[character] {
                 result.append(symbol)
-                continue
-            }
-            followsLatin = isLatinLetter(character)
-            guard let replacement = replacements[character] else {
-                result.append(character)
                 continue
             }
             // Одинаковый знак может быть буквой ошибочной раскладки или обычной пунктуацией.
             // Контекст учитывает соседние латинские буквы и парные разделители.
-            if punctuation == .contextual, isASCIIPunctuation(character), !punctuationPositions.contains(index) {
+            let isPunctuation = isASCIIPunctuation(character)
+            guard let replacement = replacements[character],
+                  punctuation != .contextual || !isPunctuation || punctuationPositions.contains(index) else {
+                followsConvertedEnglishKey = false
                 result.append(character)
                 continue
             }
             result.append(replacement)
             // Направление определяется исходной клавишей: русская «ю» даёт английскую точку.
-            targetLanguage = followsLatin || isASCIIPunctuation(character) ? .russian : .english
+            followsConvertedEnglishKey = isLatinLetter(character) || isPunctuation
+            targetLanguage = followsConvertedEnglishKey ? .russian : .english
         }
         return LayoutConversion(text: result, targetLanguage: targetLanguage)
     }
